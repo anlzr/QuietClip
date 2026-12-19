@@ -1,0 +1,3 @@
+module quietclip
+
+go 1.27.5

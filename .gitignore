@@ -1,0 +1,10 @@
+.build/
+*.exe
+*.zip
+*.key
+*.log
+*.test
+*.out
+.DS_Store
+Thumbs.db
+.env

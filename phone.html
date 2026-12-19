@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuietClip · Подключить iPhone</title>
+<style>
+:root{color-scheme:light dark;font:17px/1.45 -apple-system,system-ui,sans-serif}
+body{max-width:29rem;margin:auto;padding:36px 22px 50px}
+small{font-weight:650;color:#16865a}h1{font-size:29px;letter-spacing:-.04em;margin:12px 0}
+input,button,a{display:block;width:100%;font:inherit;border:1px solid #8797aa;border-radius:12px;box-sizing:border-box;padding:13px;text-align:center;margin:10px 0}
+button,a{background:#155bc8;color:white;border:0;text-decoration:none;font-weight:600}
+#pin{font-size:26px;letter-spacing:.25em}
+[hidden]{display:none}p{margin:12px 0}footer{opacity:.74;font-size:14px;margin-top:24px}
+#err{color:#e15230}#addr{font-size:16px;text-align:left}#test{background:#1b7758}details{margin-top:24px}
+</style>
+<small>● &nbsp; QUIETCLIP &nbsp; · &nbsp; ПК НА СВЯЗИ</small>
+<form id="connect">
+<h1>Подключи iPhone</h1>
+<label for="pin">Введи шесть цифр из окна QuietClip на компьютере.</label>
+<input id="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autocomplete="off">
+<button>Подключить</button>
+</form>
+<p id="err" role="alert"></p>
+<section id="ready" hidden>
+<h1>Добавь готовую команду</h1>
+<p>Скопируй адрес и открой ссылку ниже. В поле <b>Insert Your Server IP</b> замени весь пример скопированным адресом.</p>
+<input id="addr" readonly aria-label="Адрес для команды">
+<button id="copy">1. Скопировать адрес</button>
+<a href="https://www.icloud.com/shortcuts/586c96eee2724bac9417804e1538ef12" target="_blank" rel="noopener noreferrer">2. Добавить Send Clipboard ↗</a>
+<p>После добавления скопируй слово «Привет» и запусти Send Clipboard. Разреши отправку на свой ПК. Вставь текст в Блокнот через Ctrl+V.</p>
+<details open><summary><b>Включить двойное касание</b></summary>
+<p>Настройки → Универсальный доступ → Касание → Касание задней панели → Двойное касание → <b>Send Clipboard</b>.</p></details>
+<button id="test">Проверить связь с ПК</button>
+<p id="result" role="status"></p>
+</section>
+<footer>Адрес личный. Работает в общей сети, в том числе при раздаче с iPhone, если устройства видят друг друга. Передача без шифрования.</footer>
+<script>
+const el=id=>document.getElementById(id);
+const show=key=>{el('addr').value=location.origin+'/send/'+key;el('connect').hidden=true;el('ready').hidden=false;el('err').textContent=''};
+el('connect').onsubmit=async e=>{
+ e.preventDefault();el('err').textContent='';
+ try{const r=await fetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:el('pin').value})});
+ if(!r.ok){el('err').textContent='Проверь код в окне QuietClip и повтори.';return}
+ show((await r.json()).key);el('pin').value='';
+ }catch{el('err').textContent='Нет связи с QuietClip. Проверь Wi-Fi.'}
+};
+el('copy').onclick=()=>{const u=el('addr');u.focus();u.select();u.setSelectionRange(0,u.value.length);let ok=false;try{ok=document.execCommand('copy')}catch{}el('copy').textContent=ok?'✓ Адрес скопирован':'Нажми на выделение и выбери «Скопировать»'};
+el('test').onclick=async()=>{try{let r=await fetch('/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:el('addr').value.split('/').pop()})});if(!r.ok)throw Error();el('result').textContent='ПК ответил. Посмотри на время проверки в QuietClip.'}catch{el('result').textContent='ПК не ответил. Проверь общую сеть.'}};
+if(/^#[a-f0-9]{32}$/.test(location.hash))show(location.hash.slice(1));
+</script></html>
